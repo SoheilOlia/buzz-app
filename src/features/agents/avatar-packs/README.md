@@ -8,7 +8,7 @@ Berd's `scripts/avatar-manifest.mjs` and `src-tauri/src/commands/avatars.rs`
 define the collections and published CDN. Source: https://github.com/block/berd.
 
 The 79 original PNGs are unmodified and verified against the upstream manifests'
-SHA-256 checksums, retained in `catalog.json`. Buzzies has 30 images, Fuzzies 19,
+SHA-256 checksums, retained in `catalog.json`. Buzzies has 31 images, Fuzzies 19,
 Gloopies 23, and Figgies 7. The latter retains the upstream `pollies` IDs; Berd renamed its
 visible label from Pollies to Figgies.
 
@@ -24,3 +24,7 @@ playback failures show the poster. Saved profiles remain portable PNG URLs, so
 animation never changes the relay profile format.
 
 Buzz includes seven Figgies: the purple characters, turtle, dog, wildcat, and clown (upstream IDs pollies-2, 9, 10, 21, 23, 24, 25). The other human figures are excluded.
+
+Buzzies also includes `blockui-bee`, the BlockUI agent's monochrome bee. It is not
+from a Berd catalog: its poster and animations follow the Buzzies format (400x400 poster,
+alpha WebM and HEVC at 12 fps, 121 frames) and are published on the same CDN.

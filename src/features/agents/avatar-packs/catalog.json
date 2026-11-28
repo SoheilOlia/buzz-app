@@ -35,7 +35,8 @@
         "buzzies-27",
         "buzzies-28",
         "buzzies-32",
-        "buzzies-33"
+        "buzzies-33",
+        "blockui-bee"
       ]
     },
     {
@@ -677,6 +678,25 @@
           "url": "https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/hevc/buzzies/buzzies-33.mp4",
           "sha256": "7188b075318947fb26e6a9576098a023157f6b26ffab6860173be2a01a678302",
           "byteSize": 834219
+        }
+      }
+    },
+    {
+      "id": "blockui-bee",
+      "label": "BlockUI Bee",
+      "collectionId": "buzzies",
+      "url": "https://dwwgwmfqqjotj.cloudfront.net/avatars/PENDING-BERD-PUBLISH/poster/buzzies/blockui-bee.png",
+      "sha256": "10b61a1adc56f812dbcade90086816307c1b57f0b9e160a2d89af062efe999a7",
+      "animations": {
+        "webm": {
+          "url": "https://dwwgwmfqqjotj.cloudfront.net/avatars/PENDING-BERD-PUBLISH/webm/buzzies/blockui-bee.webm",
+          "sha256": "cd5ff1648fd8eee7a2d80cf3d17fbe7fc6383d896320fb72500f8dac08c3c2f7",
+          "byteSize": 292463
+        },
+        "hevc": {
+          "url": "https://dwwgwmfqqjotj.cloudfront.net/avatars/PENDING-BERD-PUBLISH/hevc/buzzies/blockui-bee.mp4",
+          "sha256": "39a3270adfd018a6a3a96505c7065b4c4cce1c9242ecb13703af569ae93a3705",
+          "byteSize": 1085186
         }
       }
     },
