@@ -1,5 +1,7 @@
 # Buzz quick guide
 
+Revised 2026-12-02
+
 Use this guide when helping someone use Buzz. Explain in their terms, not
 implementation details. This is an overview, not a complete feature list. Use
 current app context and available tools to check anything it does not cover,
@@ -284,14 +286,14 @@ if that desktop app is up and running.
   A Codex agent in a Huddle voice seat on that session leaves the Huddle; add
   it again to talk to it there.
 - **Animated avatars.** Uploaded animated avatars play beside the current
-  response, including in compact conversations, and in the expanded agent
-  profile. Hover or focus a conversation avatar to play it and its open profile
-  preview. Playback stops when the response or preview ends. Cards, sidebar
-  entries and idle replies use a still portrait. Reduce Motion keeps uploaded
-  avatars still. The still portrait stays visible while an animation loads or
-  if it cannot load. Playback supports loops up to 16 MiB, 512 pixels per side
-  and 128 frames, with a 64 MiB estimated decoded-frame budget. Larger loops
-  keep the still portrait.
+  response, including in compact conversations, in the expanded agent profile,
+  and on visible agent cards. Hover or focus a conversation avatar to play it
+  and its open profile preview. Playback stops when the response or preview ends
+  or the card scrolls out of view. Sidebar entries and idle replies use a still
+  portrait. Reduce Motion keeps uploaded avatars still. The still portrait
+  stays visible while an animation loads or if it cannot load. Playback supports
+  loops up to 16 MiB, 512 pixels per side and 128 frames, with a 64 MiB estimated
+  decoded-frame budget. Larger loops keep the still portrait.
 - **Your default agent** (your Bestie) answers new chats and `ask:` searches.
   Set it with **Make my bestie** in an agent's menu.
 - **Who agents answer.** An agent acts for its owner, the owner's other agents

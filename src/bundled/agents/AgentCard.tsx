@@ -1,6 +1,13 @@
 // An agent as a card: its portrait large, its name, and one line about it.
-// Pack avatars play their animation; uploaded loops opt in on the detail portrait.
-import { useMemo, type ComponentProps, type ReactNode } from "react";
+// Pack avatars and supported uploaded animations play in visible agent cards.
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { agentAvatars } from "../../features/agents/avatar-packs";
 import { StarFilledIcon } from "../../shared/design-system/icons";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
@@ -34,7 +41,7 @@ export function AgentPortrait({
 }: {
   agent: Portrayed;
   community?: string | undefined;
-  /** Play uploaded loops in the expanded profile, keeping cards and tabs still. */
+  /** Play uploaded loops on surfaces that opt in. */
   animate?: boolean;
 }) {
   const { pack, src } = useAgentPortraitSource(agent, community);
@@ -106,6 +113,17 @@ export function AgentCard({
   children?: ReactNode;
   menu?: ReactNode;
 }) {
+  const portrait = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = portrait.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry?.isIntersecting ?? false);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div {...props} className={`${styles.card} ${styles.agentCard}`}>
       <AgentCardBackdrop agent={agent} community={community} />
@@ -170,8 +188,8 @@ export function AgentCard({
         </span>
       )}
       {menu && <div className={styles.menu}>{menu}</div>}
-      <span className={styles.portrait} aria-hidden="true">
-        <AgentPortrait agent={agent} community={community} />
+      <span ref={portrait} className={styles.portrait} aria-hidden="true">
+        <AgentPortrait agent={agent} community={community} animate={visible} />
       </span>
       <span className={styles.identity}>
         <span className={`${styles.name} text-label`}>{agent.name}</span>

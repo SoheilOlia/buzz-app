@@ -10,20 +10,23 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import { communityMedia } from "../../features/profiles/avatar-upload";
 import { stubAvatarAnimationFetch } from "../../features/profiles/avatar-animation-testing";
-import { AgentPortrait } from "./AgentCard";
+import { AgentCard, AgentPortrait } from "./AgentCard";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-it("plays the expanded portrait only after protected media is ready, then keeps cards still", async () => {
+async function verifyUploadedAvatar(surface: string) {
   let register!: (response: Response) => void;
   const registration = new Promise<Response>((resolve) => {
     register = resolve;
   });
   const transfer = stubAvatarAnimationFetch();
   transfer.fetch.mockImplementationOnce(() => registration);
+  // The card also registers the community for its decorative backdrop.
+  if (surface === "visible card")
+    transfer.fetch.mockImplementationOnce(() => registration);
   const loads: Array<{ src: string; onload?: (() => void) | null }> = [];
   let motion = true;
   const listeners = new Set<() => void>();
@@ -44,6 +47,21 @@ it("plays the expanded portrait only after protected media is ready, then keeps 
       }
     },
   );
+  let setVisible: ((visible: boolean) => void) | undefined;
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        setVisible = (visible) =>
+          callback(
+            [{ isIntersecting: visible } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
   const agent = {
     name: "Example agent",
     picture: `https://community.test/media/${"a".repeat(64)}.webp`,
@@ -51,7 +69,11 @@ it("plays the expanded portrait only after protected media is ready, then keeps 
   const media = communityMedia("https://community.test");
   const thumbnail = media(agent.picture, "small");
   const { container, rerender, unmount } = render(
-    <AgentPortrait agent={agent} community="https://community.test" animate />,
+    surface === "visible card" ? (
+      <AgentCard agent={agent} community="https://community.test" />
+    ) : (
+      <AgentPortrait agent={agent} community="https://community.test" animate />
+    ),
   );
   expect(loads).toHaveLength(0);
   expect(container.querySelector("img")).toBeNull();
@@ -63,6 +85,14 @@ it("plays the expanded portrait only after protected media is ready, then keeps 
   await waitFor(() =>
     expect(container.querySelector("img")).toHaveAttribute("src", thumbnail),
   );
+  if (surface === "visible card") {
+    expect(loads).toHaveLength(0);
+    expect(transfer.fetch).not.toHaveBeenCalledWith(
+      media(agent.picture),
+      expect.anything(),
+    );
+    act(() => setVisible?.(true));
+  }
   await waitFor(() => expect(loads).toHaveLength(1));
   expect(transfer.fetch).toHaveBeenCalledWith(media(agent.picture), {
     signal: expect.any(AbortSignal),
@@ -86,10 +116,21 @@ it("plays the expanded portrait only after protected media is ready, then keeps 
   expect(container.querySelector("img")).toBe(poster);
   expect(loads[0]?.src).toBe("");
   expect(transfer.revoke).toHaveBeenCalledWith("blob:avatar-1");
-  rerender(<AgentPortrait agent={agent} community="https://community.test" />);
-  expect(container.querySelector("img")).toHaveAttribute("src", thumbnail);
+  if (surface === "expanded profile") {
+    rerender(
+      <AgentPortrait agent={agent} community="https://community.test" />,
+    );
+    expect(container.querySelector("img")).toHaveAttribute("src", thumbnail);
+  }
   expect(loads).toHaveLength(1);
-  expect(transfer.fetch).toHaveBeenCalledTimes(2);
+  expect(
+    transfer.fetch.mock.calls.filter(([url]) => url === media(agent.picture)),
+  ).toHaveLength(1);
   unmount();
   expect(listeners.size).toBe(0);
-});
+}
+
+it.each(["expanded profile", "visible card"])(
+  "plays an uploaded avatar in the %s after protected media is ready",
+  verifyUploadedAvatar,
+);
